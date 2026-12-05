@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static domain_tags %}
+{% block body %}
+<div class="shell">
+  <!-- القائمة الجانبية -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <img src="{% static 'img/logo.svg' %}" alt="">
+      <div><b>{{ PRODUCT_NAME }}</b><span>by {{ COMPANY_NAME }}</span></div>
+    </a>
+    {% with u=request.resolver_match.url_name %}
+    <nav class="nav">
+      <div class="label">الرئيسية</div>
+      <a href="{% url 'dashboard' %}" class="{% if u == 'dashboard' %}active{% endif %}">{% icon 'dashboard' %} لوحة التحكم</a>
+      <a href="{% url 'domain_list' %}" class="{% if u == 'domain_list' or u == 'domain_detail' or u == 'domain_edit' %}active{% endif %}">{% icon 'globe' %} النطاقات</a>
+      <a href="{% url 'domain_create' %}" class="{% if u == 'domain_create' %}active{% endif %}">{% icon 'plus' %} إضافة نطاق</a>
+      <a href="{% url 'client_list' %}" class="{% if 'client' in u %}active{% endif %}">{% icon 'users' %} العملاء</a>
+      <div class="label">المتابعة</div>
+      <a href="{% url 'domain_list' %}?expiry=warning">{% icon 'bell' %} قريبة الانتهاء</a>
+      <a href="{% url 'activity' %}" class="{% if u == 'activity' %}active{% endif %}">{% icon 'clock' %} سجل النشاط</a>
+      {% if user.is_superuser %}
+      <a href="{% url 'reports' %}" class="{% if u == 'reports' %}active{% endif %}">{% icon 'chart' %} التقارير</a>
+      <a href="{% url 'admin:index' %}">{% icon 'shield' %} لوحة الإدارة</a>
+      {% endif %}
+      <div class="label">الحساب</div>
+      <a href="{% url 'profile' %}" class="{% if u == 'profile' %}active{% endif %}">{% icon 'user' %} حسابي</a>
+    </nav>
+    {% endwith %}
+    <div class="foot">© {% now "Y" %} {{ COMPANY_NAME }} — جميع الحقوق محفوظة{% if SUPPORT_PHONE %}<br>الدعم الفني: <span class="ltr">{{ SUPPORT_PHONE }}</span>{% endif %}</div>
+  </aside>
+
+  <div class="main">
+    <!-- الشريط العلوي -->
+    <header class="topbar">
+      <button class="btn btn-ghost menu-btn" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="القائمة">{% icon 'menu' 22 %}</button>
+      <form class="search" action="{% url 'domain_list' %}" method="get">
+        {% icon 'search' %}
+        <input class="input" type="search" name="q" placeholder="ابحث عن نطاق…" value="{{ request.GET.q }}">
+      </form>
+      <div class="spacer"></div>
+      <div class="userchip">
+        <span class="avatar">{{ user.username|first|upper }}</span>
+        <span>{{ user.username }}{% if user.is_superuser %}<span class="sub">مدير النظام</span>{% endif %}</span>
+      </div>
+      <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}
+        <button class="btn btn-sm" type="submit" title="تسجيل الخروج">{% icon 'logout' 16 %} خروج</button>
+      </form>
+    </header>
+
+    <main class="content">
+      {% if messages %}
+      <div class="alerts">
+        {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

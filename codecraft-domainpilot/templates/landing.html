@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static domain_tags %}
+{% block title %}{{ PRODUCT_TAGLINE }}{% endblock %}
+{% block body %}
+<div class="lp">
+  <nav class="lp-nav">
+    <a class="brand" href="/" style="padding:0"><img src="{% static 'img/logo.svg' %}" alt=""><div><b>{{ PRODUCT_NAME }}</b><span>by {{ COMPANY_NAME }}</span></div></a>
+    <div class="actions">
+      {% if user.is_authenticated %}
+        <a class="btn btn-brand" href="{% url 'dashboard' %}">الدخول للوحة التحكم {% icon 'arrow' 16 %}</a>
+      {% else %}
+        <a class="btn" href="{% url 'login' %}">تسجيل الدخول</a>
+        {% if ALLOW_SIGNUP %}<a class="btn btn-brand" href="{% url 'register' %}">ابدأ مجاناً</a>{% endif %}
+      {% endif %}
+    </div>
+  </nav>
+
+  <section class="lp-hero">
+    <div>
+      <span class="pill">{% icon 'shield' 16 %} لن يسقط موقع شركتك بسبب دومين منسي</span>
+      <h1>كل نطاقات شركتك<br>في <em>لوحة واحدة</em> ذكية</h1>
+      <p>{{ PRODUCT_NAME }} يتابع تواريخ انتهاء النطاقات وشهادات SSL، ويحفظ سجلات DNS وبيانات الاستضافة لكل عميل، وينبّه فريقك قبل الانتهاء بوقت كافٍ.</p>
+      <div class="actions" style="margin-top:22px">
+        <a class="btn btn-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">جرّب النظام الآن {% icon 'arrow' 16 %}</a>
+        {% if SUPPORT_PHONE %}<a class="btn" href="https://wa.me/970{{ SUPPORT_PHONE|slice:'1:' }}">اطلب عرض سعر عبر واتساب</a>{% endif %}
+      </div>
+    </div>
+    <div class="lp-shot"><img src="{% static 'img/dashboard-preview.png' %}" alt="لقطة من لوحة التحكم"></div>
+  </section>
+
+  <section class="lp-features">
+    <div class="inner">
+      <div class="page-head"><div><h1>ماذا يقدّم النظام؟</h1><p>مصمم لإدارات تقنية المعلومات والشركات والوكالات التي تدير عشرات النطاقات.</p></div></div>
+      <div class="grid g-3">
+        <div class="card feature"><div class="ic ic-crit">{% icon 'bell' 24 %}</div><h3>تنبيهات قبل الانتهاء</h3><p>تنبيه بالبريد لكل مسؤول قبل 30 يوماً و7 أيام من انتهاء النطاق أو الشهادة.</p></div>
+        <div class="card feature"><div class="ic ic-info">{% icon 'layers' 24 %}</div><h3>سجلات DNS موثقة</h3><p>كل سجلات A و CNAME و MX و TXT محفوظة لكل نطاق، فلا تضيع عند تغيير الموظف أو المزود.</p></div>
+        <div class="card feature"><div class="ic ic-ok">{% icon 'users' 24 %}</div><h3>إدارة العملاء</h3><p>اربط كل نطاق بالعميل أو القسم المالك له، واعرف تكلفة التجديد لكل عميل.</p></div>
+        <div class="card feature"><div class="ic ic-warn">{% icon 'money' 24 %}</div><h3>ميزانية التجديد</h3><p>تقرير شهري يوضح عدد النطاقات التي ستُجدَّد وتكلفتها للأشهر الـ12 القادمة.</p></div>
+        <div class="card feature"><div class="ic ic-info">{% icon 'shield' 24 %}</div><h3>صلاحيات وسجل نشاط</h3><p>كل موظف يرى نطاقاته فقط، والمدير يرى الكل، وكل تعديل مسجّل باسم صاحبه ووقته.</p></div>
+        <div class="card feature"><div class="ic ic-ok">{% icon 'download' 24 %}</div><h3>تصدير إلى Excel</h3><p>صدّر أي قائمة مفلترة كملف CSV يفتح مباشرة في Excel بالعربية.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="lp-foot">© {% now "Y" %} {{ COMPANY_NAME }} — {{ PRODUCT_NAME }}{% if SUPPORT_PHONE %} · <span class="ltr">{{ SUPPORT_PHONE }}</span>{% endif %}</div>
+</div>
+{% endblock %}

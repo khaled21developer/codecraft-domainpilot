@@ -1,0 +1,16 @@
+# خدمة systemd لتشغيل gunicorn تلقائياً مع السيرفر
+# ضعه في /etc/systemd/system/domainpilot.service
+[Unit]
+Description=CodeCraft DomainPilot (gunicorn)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/srv/domainpilot
+ExecStart=/srv/domainpilot/venv/bin/gunicorn core.wsgi:application --workers 3 --bind unix:/run/domainpilot.sock
+RuntimeDirectory=domainpilot
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

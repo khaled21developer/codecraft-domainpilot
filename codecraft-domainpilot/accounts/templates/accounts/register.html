@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}إنشاء حساب{% endblock %}
+{% block body %}
+<div class="auth">
+  {% include 'accounts/_auth_side.html' %}
+  <div class="auth-form"><div class="box">
+    <h1>إنشاء حساب جديد</h1>
+    <p class="muted">ابدأ بإدارة نطاقاتك خلال دقيقة.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% for e in form.non_field_errors %}<div class="alert alert-error mb">{{ e }}</div>{% endfor %}
+      {% for field in form %}{% include 'includes/field.html' %}{% endfor %}
+      <button class="btn btn-brand btn-block" type="submit">إنشاء الحساب</button>
+    </form>
+    <p class="muted" style="text-align:center;margin-top:18px">لديك حساب؟ <a href="{% url 'login' %}">سجّل الدخول</a></p>
+  </div></div>
+</div>
+{% endblock %}

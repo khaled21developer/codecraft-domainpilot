@@ -1,0 +1,69 @@
+{% extends 'app_base.html' %}
+{% load domain_tags %}
+{% block title %}{{ domain.name }}{% endblock %}
+{% block content %}
+<div class="card mb">
+  <div class="hero-domain">
+    <div class="big">{% icon 'globe' 30 %}</div>
+    <div style="flex:1">
+      <h1 class="ltr" style="font-size:26px;font-weight:800;margin:0;text-align:right"><a href="https://{{ domain.name }}" target="_blank" rel="noopener" style="color:inherit">{{ domain.name }}</a></h1>
+      <div class="muted">{{ domain.site_title }}{% if domain.client %} · {{ domain.client }}{% endif %}</div>
+    </div>
+    <span class="badge s-{{ domain.status }}">{{ domain.get_status_display }}</span>
+    <div class="actions no-print">
+      <form class="inline" method="post" action="{% url 'domain_renew' domain.pk %}">{% csrf_token %}<button class="btn btn-brand" type="submit">{% icon 'refresh' 16 %} تجديد سنة</button></form>
+      <a class="btn" href="{% url 'domain_edit' domain.pk %}">{% icon 'edit' 16 %} تعديل</a>
+      <a class="btn" href="{% url 'domain_delete' domain.pk %}">{% icon 'trash' 16 %} حذف</a>
+    </div>
+  </div>
+</div>
+
+<div class="grid g-3 mb">
+  <div class="card card-pad"><div class="muted small">انتهاء النطاق</div><div class="countdown">{% if domain.days_to_expiry is not None %}{{ domain.days_to_expiry }}<span class="small muted"> يوم</span>{% else %}—{% endif %}</div><span class="badge b-{{ domain.expiry_state }}" style="margin-top:8px">{{ domain.expiry_state|state_label }} · <span class="ltr">{{ domain.expires_on|date:"Y-m-d"|default:"غير محدد" }}</span></span></div>
+  <div class="card card-pad"><div class="muted small">شهادة SSL</div><div class="countdown">{% if domain.ssl_days is not None %}{{ domain.ssl_days }}<span class="small muted"> يوم</span>{% else %}—{% endif %}</div><span class="badge b-{{ domain.ssl_state }}" style="margin-top:8px">{{ domain.ssl_state|state_label }} · <span class="ltr">{{ domain.ssl_expires_on|date:"Y-m-d"|default:"غير محدد" }}</span></span></div>
+  <div class="card card-pad"><div class="muted small">تكلفة التجديد</div><div class="countdown ltr" style="text-align:right">{{ domain.renewal_cost|floatformat:2 }} <span class="small muted">{{ domain.currency }}</span></div><span class="badge {% if domain.auto_renew %}b-ok{% else %}b-unknown{% endif %}" style="margin-top:8px">{% if domain.auto_renew %}تجديد تلقائي مفعّل{% else %}تجديد يدوي{% endif %}</span></div>
+</div>
+
+<div class="grid g-main mb">
+  <div class="card">
+    <div class="card-head"><h3>{% icon 'layers' %} سجلات DNS</h3><span class="muted small">{{ records|length }} سجل</span></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>النوع</th><th>الاسم</th><th>القيمة</th><th>TTL</th><th>الأولوية</th><th></th></tr></thead>
+      <tbody>
+      {% for r in records %}
+        <tr><td><b>{{ r.record_type }}</b></td><td class="ltr">{{ r.host }}</td><td class="ltr" style="word-break:break-all">{{ r.value }}</td><td class="ltr">{{ r.ttl }}</td><td>{{ r.priority|default:"—" }}</td>
+        <td><form class="inline" method="post" action="{% url 'dns_delete' domain.pk r.pk %}" onsubmit="return confirm('حذف هذا السجل؟')">{% csrf_token %}<button class="btn btn-sm" type="submit">{% icon 'trash' 14 %}</button></form></td></tr>
+      {% empty %}<tr><td colspan="6" class="empty">لا توجد سجلات DNS بعد.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    <form method="post" action="{% url 'dns_add' domain.pk %}" class="card-pad no-print" style="border-top:1px solid var(--line)" novalidate>{% csrf_token %}
+      <div class="grid" style="grid-template-columns:110px 1fr 2fr 100px 100px auto;gap:10px;align-items:start">
+        {% for field in dns_form %}<div class="field{% if field.errors %} has-error{% endif %}" style="margin:0">{{ field }}{% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endfor %}
+        <button class="btn btn-primary" type="submit">{% icon 'plus' 16 %} إضافة</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card card-pad">
+    <h3 style="font-size:16px;font-weight:800">{% icon 'server' %} بيانات التشغيل</h3>
+    <dl class="kv">
+      <dt>المسجّل</dt><dd>{{ domain.registrar|default:"—" }}</dd>
+      <dt>تاريخ التسجيل</dt><dd class="ltr" style="text-align:right">{{ domain.registered_on|date:"Y-m-d"|default:"—" }}</dd>
+      <dt>الاستضافة</dt><dd>{{ domain.hosting_provider|default:"—" }}</dd>
+      <dt>IP السيرفر</dt><dd class="ltr" style="text-align:right">{{ domain.server_ip|default:"—" }}</dd>
+      <dt>خوادم الأسماء</dt><dd class="ltr" style="text-align:right">{% for ns in domain.nameserver_list %}{{ ns }}<br>{% empty %}—{% endfor %}</dd>
+      <dt>المسؤول</dt><dd>{{ domain.owner.username }}</dd>
+      <dt>آخر تحديث</dt><dd>{{ domain.updated_at|date:"Y-m-d H:i" }}</dd>
+    </dl>
+    {% if domain.notes %}<p style="margin-top:14px;white-space:pre-line">{{ domain.notes }}</p>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h3>{% icon 'clock' %} سجل التغييرات</h3></div>
+  <ul class="feed">
+    {% for a in activity %}<li><span class="dot"></span><div><b>{{ a.user.username|default:"النظام" }}</b> {{ a.action }}<span class="sub">{{ a.created_at|date:"Y-m-d H:i" }}</span></div></li>
+    {% empty %}<li class="muted">لا يوجد نشاط.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'app_base.html' %}
+{% block title %}حسابي{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>حسابي</h1><p>{{ user.username }} · {{ user.email|default:"بدون بريد" }}</p></div></div>
+<div class="grid g-2">
+  <div class="card card-pad">
+    <h3>تغيير كلمة المرور</h3>
+    <form method="post" novalidate>{% csrf_token %}
+      {% for field in form %}{% include 'includes/field.html' %}{% endfor %}
+      <button class="btn btn-primary" type="submit">حفظ كلمة المرور</button>
+    </form>
+  </div>
+  <div class="card card-pad">
+    <h3>معلومات الحساب</h3>
+    <dl class="kv">
+      <dt>اسم المستخدم</dt><dd>{{ user.username }}</dd>
+      <dt>البريد</dt><dd class="ltr">{{ user.email|default:"—" }}</dd>
+      <dt>الصلاحية</dt><dd>{% if user.is_superuser %}مدير النظام{% else %}مستخدم{% endif %}</dd>
+      <dt>تاريخ الانضمام</dt><dd>{{ user.date_joined|date:"Y-m-d" }}</dd>
+    </dl>
+    <p class="muted small" style="margin-top:12px">لتفعيل تنبيهات البريد تأكد من إضافة بريدك الإلكتروني عبر مدير النظام.</p>
+  </div>
+</div>
+{% endblock %}

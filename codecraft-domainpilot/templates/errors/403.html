@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}غير مسموح{% endblock %}
+{% block body %}
+<div class="errpage"><div>
+  <div class="code">403</div>
+  <h2>ليس لديك صلاحية</h2>
+  <p class="muted">هذه الصفحة متاحة لمدير النظام فقط.</p>
+  <a class="btn btn-primary" href="/app/">العودة للوحة التحكم</a>
+</div></div>
+{% endblock %}

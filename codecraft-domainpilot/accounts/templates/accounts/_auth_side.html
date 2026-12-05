@@ -1,0 +1,14 @@
+{% load static domain_tags %}
+<div class="auth-side">
+  <a class="brand" href="/" style="padding:0"><img src="{% static 'img/logo.svg' %}" alt=""><div><b>{{ PRODUCT_NAME }}</b><span>by {{ COMPANY_NAME }}</span></div></a>
+  <div>
+    <h2>{{ PRODUCT_TAGLINE }}</h2>
+    <ul>
+      <li>{% icon 'check' %} تنبيهات انتهاء النطاقات وشهادات SSL</li>
+      <li>{% icon 'check' %} سجلات DNS وبيانات الاستضافة في مكان واحد</li>
+      <li>{% icon 'check' %} تقارير تكلفة التجديد لكل عميل</li>
+      <li>{% icon 'check' %} صلاحيات للموظفين وسجل نشاط كامل</li>
+    </ul>
+  </div>
+  <div class="small" style="color:#64748B">© {% now "Y" %} {{ COMPANY_NAME }}</div>
+</div>

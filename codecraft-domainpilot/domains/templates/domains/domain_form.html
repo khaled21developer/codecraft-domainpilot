@@ -1,0 +1,36 @@
+{% extends 'app_base.html' %}
+{% load domain_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><p>الحقول المعلّمة بـ * مطلوبة، والباقي يساعدك في المتابعة والتنبيهات.</p></div></div>
+<form method="post" class="card card-pad" novalidate>{% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="alert alert-error mb">{{ e }}</div>{% endfor %}
+  <div class="form-grid">
+    <div class="fieldset-title">البيانات الأساسية</div>
+    {% include 'includes/field.html' with field=form.name %}
+    {% include 'includes/field.html' with field=form.site_title %}
+    {% include 'includes/field.html' with field=form.client %}
+    {% include 'includes/field.html' with field=form.status %}
+
+    <div class="fieldset-title">التسجيل والتجديد</div>
+    {% include 'includes/field.html' with field=form.registrar %}
+    {% include 'includes/field.html' with field=form.registered_on %}
+    {% include 'includes/field.html' with field=form.expires_on %}
+    {% include 'includes/field.html' with field=form.renewal_cost %}
+    {% include 'includes/field.html' with field=form.currency %}
+    {% include 'includes/field.html' with field=form.auto_renew %}
+
+    <div class="fieldset-title">الاستضافة والأمان</div>
+    {% include 'includes/field.html' with field=form.hosting_provider %}
+    {% include 'includes/field.html' with field=form.server_ip %}
+    {% include 'includes/field.html' with field=form.ssl_expires_on %}
+    {% include 'includes/field.html' with field=form.nameservers %}
+    {% include 'includes/field.html' with field=form.notes full=True %}
+  </div>
+  <div class="actions" style="margin-top:8px">
+    <button class="btn btn-brand" type="submit">{% icon 'check' 16 %} حفظ</button>
+    <a class="btn" href="{% if domain %}{{ domain.get_absolute_url }}{% else %}{% url 'domain_list' %}{% endif %}">إلغاء</a>
+    {% if not form.client.field.queryset.exists %}<a class="btn btn-ghost" href="{% url 'client_create' %}">{% icon 'plus' 16 %} أضف عميلاً أولاً (اختياري)</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

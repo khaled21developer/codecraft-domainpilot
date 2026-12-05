@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}تسجيل الدخول{% endblock %}
+{% block body %}
+<div class="auth">
+  {% include 'accounts/_auth_side.html' %}
+  <div class="auth-form"><div class="box">
+    <h1>تسجيل الدخول</h1>
+    <p class="muted">أدخل بيانات حسابك للمتابعة.</p>
+    {% if messages %}<div class="alerts">{% for m in messages %}<div class="alert alert-{{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+    {% if form.non_field_errors %}<div class="alert alert-error mb">اسم المستخدم أو كلمة المرور غير صحيحة.</div>{% endif %}
+    <form method="post" novalidate>{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% for field in form %}{% include 'includes/field.html' %}{% endfor %}
+      <button class="btn btn-brand btn-block" type="submit">دخول</button>
+    </form>
+    {% if ALLOW_SIGNUP %}<p class="muted" style="text-align:center;margin-top:18px">ليس لديك حساب؟ <a href="{% url 'register' %}">أنشئ حساباً</a></p>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

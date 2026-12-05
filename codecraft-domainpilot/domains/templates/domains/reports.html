@@ -1,0 +1,32 @@
+{% extends 'app_base.html' %}
+{% load domain_tags humanize %}
+{% block title %}التقارير{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>التقارير التنفيذية</h1><p>تقرير بتاريخ {{ today|date:"Y-m-d" }} — {{ total }} نطاق، {{ expiring }} قريب الانتهاء، {{ expired }} منتهٍ</p></div>
+  <div class="actions"><button class="btn btn-primary" onclick="window.print()">طباعة / PDF</button><a class="btn" href="{% url 'domain_list' %}?export=csv">{% icon 'download' 16 %} تصدير CSV</a></div>
+</div>
+
+<div class="card card-pad mb">
+  <h3 style="font-size:16px;font-weight:800">خطة التجديد للأشهر الـ 12 القادمة</h3>
+  <div class="cols">
+    {% for m in months %}<div class="col" title="{{ m.cost|floatformat:2 }}"><b>{{ m.count }}</b><i style="height:{{ m.pct }}%"></i><em class="ltr">{{ m.cost|floatformat:0 }}</em><span>{{ m.label }}</span></div>{% endfor %}
+  </div>
+  <p class="muted small" style="margin:10px 0 0">الرقم الأخضر تحت كل عمود = تكلفة التجديد المتوقعة لذلك الشهر.</p>
+</div>
+
+<div class="grid g-3">
+  <div class="card"><div class="card-head"><h3>حسب العميل</h3></div><div class="table-wrap"><table class="table">
+    <thead><tr><th>العميل</th><th>العدد</th><th>التكلفة</th></tr></thead>
+    <tbody>{% for r in by_client %}<tr><td>{{ r.client__name|default:"بدون عميل" }}</td><td>{{ r.count }}</td><td class="ltr">{{ r.cost|floatformat:2|intcomma }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">لا بيانات</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+  <div class="card"><div class="card-head"><h3>حسب المسجّل</h3></div><div class="table-wrap"><table class="table">
+    <thead><tr><th>المسجّل</th><th>العدد</th></tr></thead>
+    <tbody>{% for r in by_registrar %}<tr><td>{{ r.registrar }}</td><td>{{ r.count }}</td></tr>{% empty %}<tr><td colspan="2" class="empty">لا بيانات</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+  <div class="card"><div class="card-head"><h3>حسب المسؤول</h3></div><div class="table-wrap"><table class="table">
+    <thead><tr><th>المستخدم</th><th>العدد</th></tr></thead>
+    <tbody>{% for r in by_owner %}<tr><td>{{ r.owner__username }}</td><td>{{ r.count }}</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+{% endblock %}

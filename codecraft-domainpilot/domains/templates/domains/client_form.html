@@ -1,0 +1,15 @@
+{% extends 'app_base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1></div></div>
+<form method="post" class="card card-pad" style="max-width:760px" novalidate>{% csrf_token %}
+  <div class="form-grid">
+    {% include 'includes/field.html' with field=form.name %}
+    {% include 'includes/field.html' with field=form.contact_name %}
+    {% include 'includes/field.html' with field=form.email %}
+    {% include 'includes/field.html' with field=form.phone %}
+    {% include 'includes/field.html' with field=form.notes full=True %}
+  </div>
+  <div class="actions"><button class="btn btn-brand" type="submit">حفظ</button><a class="btn" href="{% url 'client_list' %}">إلغاء</a></div>
+</form>
+{% endblock %}

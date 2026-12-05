@@ -1,0 +1,2 @@
+# فحص الانتهاءات يومياً الساعة 8 صباحاً (للتثبيت بدون Docker): crontab -e
+0 8 * * * cd /srv/domainpilot && venv/bin/python manage.py check_expiries >> /var/log/domainpilot-alerts.log 2>&1

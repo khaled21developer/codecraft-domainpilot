@@ -1,0 +1,14 @@
+{% extends 'app_base.html' %}
+{% load domain_tags %}
+{% block title %}تأكيد الحذف{% endblock %}
+{% block content %}
+<div class="card card-pad" style="max-width:520px;margin:40px auto;text-align:center">
+  <div class="ic ic-crit" style="width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px">{% icon 'trash' 30 %}</div>
+  <h2>حذف {{ kind }}</h2>
+  <p>هل أنت متأكد من حذف <b class="ltr">{{ object }}</b>؟ لا يمكن التراجع عن هذه العملية.</p>
+  <form method="post" class="actions" style="justify-content:center">{% csrf_token %}
+    <button class="btn btn-danger" type="submit">نعم، احذف</button>
+    <a class="btn" href="{{ cancel_url }}">إلغاء</a>
+  </form>
+</div>
+{% endblock %}
